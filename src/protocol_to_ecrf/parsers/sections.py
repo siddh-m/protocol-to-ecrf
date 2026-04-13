@@ -1,4 +1,9 @@
-"""Protocol section detector — segments a list of Pages into named sections."""
+"""Protocol section detector — segments a flattened protocol into named sections.
+
+Works at LINE level (not page level) so a single synthesised DOCX page can
+still contain multiple heading anchors. Each emitted Section carries the set
+of source page numbers it touched so downstream provenance stays correct.
+"""
 
 from __future__ import annotations
 
@@ -10,8 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from protocol_to_ecrf.models.schemas import SectionName
 from protocol_to_ecrf.parsers.text import Page
 
-# Heading patterns. Each maps a regex to a target SectionName.
-# Compiled once at import time with IGNORECASE + MULTILINE.
+# Heading patterns — each maps a regex to a target SectionName.
 _HEADING_PATTERNS: dict[str, SectionName] = {
     r"schedule\s+of\s+(assessments|events|procedures|activities)": "visit_schedule",
     r"(eligibility|inclusion\s*/\s*exclusion|subject\s+selection|inclusion\s+criteria|exclusion\s+criteria)": "eligibility",
@@ -19,8 +23,7 @@ _HEADING_PATTERNS: dict[str, SectionName] = {
     r"(adverse\s+event|ae\s+reporting|safety\s+(monitoring|reporting|assessments?))": "ae_reporting",
 }
 _COMPILED: list[tuple[re.Pattern[str], SectionName]] = [
-    (re.compile(pat, re.IGNORECASE | re.MULTILINE), name)
-    for pat, name in _HEADING_PATTERNS.items()
+    (re.compile(pat, re.IGNORECASE), name) for pat, name in _HEADING_PATTERNS.items()
 ]
 
 
@@ -34,59 +37,79 @@ class Section(BaseModel):
     text: str
 
 
-def detect_sections(pages: list[Page]) -> list[Section]:
-    """Segment pages into Sections using heading-regex anchoring.
+def _match_heading(line: str) -> SectionName | None:
+    """Return the SectionName this line headings into, or None if it's body text."""
+    stripped = line.strip()
+    if not stripped:
+        return None
+    # Heading lines are typically short; skip anything obviously prose (too long).
+    if len(stripped) > 80:
+        return None
+    for pattern, name in _COMPILED:
+        if pattern.search(stripped):
+            return name
+    return None
 
-    A section runs from its heading match to the next heading. Pages that
-    never land in a named section fall into a single trailing 'other' bucket.
-    """
+
+def detect_sections(pages: list[Page]) -> list[Section]:
+    """Segment pages into Sections via line-level heading anchoring."""
     if not pages:
         return []
 
-    # Scan every page for heading matches, recording (page_index, section_name).
-    anchors: list[tuple[int, SectionName]] = []
-    for idx, page in enumerate(pages):
-        for pattern, section in _COMPILED:
-            if pattern.search(page.text):
-                anchors.append((idx, section))
-                break  # one heading per page — avoids double-assignment
+    # Flatten to (page_number, line) tuples preserving order.
+    flat: list[tuple[int, str]] = []
+    for page in pages:
+        for line in page.text.splitlines():
+            flat.append((page.number, line))
 
-    if not anchors:
-        return [
-            Section(
-                name="other",
-                pages=[p.number for p in pages],
-                text="\n\n".join(p.text for p in pages),
-            )
-        ]
+    if not flat:
+        return []
 
-    # Walk anchors and build sections from anchor[i] to anchor[i+1] - 1.
     sections: list[Section] = []
-    first_anchor_idx = anchors[0][0]
-    if first_anchor_idx > 0:
-        head_pages = pages[:first_anchor_idx]
-        sections.append(
-            Section(
-                name="other",
-                pages=[p.number for p in head_pages],
-                text="\n\n".join(p.text for p in head_pages),
-            )
-        )
+    current_name: SectionName | None = None
+    current_lines: list[str] = []
+    current_pages: set[int] = set()
 
-    for i, (page_idx, section_name) in enumerate(anchors):
-        end_idx = anchors[i + 1][0] if i + 1 < len(anchors) else len(pages)
-        sliced = pages[page_idx:end_idx]
-        sections.append(
-            Section(
-                name=section_name,
-                pages=[p.number for p in sliced],
-                text="\n\n".join(p.text for p in sliced),
+    def _flush(name: SectionName | None) -> None:
+        if name is None:
+            if not current_lines:
+                return
+            sections.append(
+                Section(
+                    name="other",
+                    pages=sorted(current_pages),
+                    text="\n".join(current_lines).strip(),
+                )
             )
-        )
+        else:
+            sections.append(
+                Section(
+                    name=name,
+                    pages=sorted(current_pages),
+                    text="\n".join(current_lines).strip(),
+                )
+            )
+
+    for page_no, line in flat:
+        matched = _match_heading(line)
+        if matched is not None:
+            # Flush the accumulated buffer into the previous section.
+            if current_lines:
+                _flush(current_name)
+            current_name = matched
+            current_lines = [line]
+            current_pages = {page_no}
+        else:
+            current_lines.append(line)
+            current_pages.add(page_no)
+
+    # Final flush.
+    if current_lines:
+        _flush(current_name)
 
     return sections
 
 
 def all_section_names() -> tuple[str, ...]:
-    """Return every legal SectionName literal — handy for enumerating outputs."""
+    """Return every legal SectionName literal."""
     return tuple(get_args(SectionName))

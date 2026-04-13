@@ -50,11 +50,14 @@ def test_case_insensitive_matching() -> None:
     assert [s.name for s in sections] == ["eligibility", "ae_reporting"]
 
 
-def test_section_text_is_concatenated_with_double_newlines() -> None:
+def test_section_text_accumulates_across_pages() -> None:
     pages = [_page(1, "Eligibility"), _page(2, "body line"), _page(3, "Primary Endpoint")]
     sections = detect_sections(pages)
     elig = next(s for s in sections if s.name == "eligibility")
-    assert "Eligibility\n\nbody line" in elig.text
+    assert "Eligibility" in elig.text
+    assert "body line" in elig.text
+    # Section spans both pages.
+    assert elig.pages == [1, 2]
 
 
 def test_empty_pages_returns_empty_list() -> None:

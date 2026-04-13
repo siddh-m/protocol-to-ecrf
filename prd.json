@@ -105,7 +105,7 @@
         "tests/test_extractor.py runs the extractor against all three synthetic fixtures and asserts expected field counts, types, and provenance presence"
       ],
       "priority": 6,
-      "passes": false,
+      "passes": true,
       "notes": "Does NOT handle visit schedule tables — that is US-007. Keep the regex library in src/protocol_to_ecrf/parsers/patterns.py as module-level compiled patterns. Type detection falls back to 'text' rather than raising on ambiguity."
     },
     {
