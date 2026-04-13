@@ -6,9 +6,7 @@ from pathlib import Path
 
 import pytest
 
-SYNTHETIC_DIR = (
-    Path(__file__).resolve().parent / "fixtures" / "protocols" / "synthetic"
-)
+SYNTHETIC_DIR = Path(__file__).resolve().parent / "fixtures" / "protocols" / "synthetic"
 
 _SKIP_UNLESS_REQUESTED = {"network", "llm", "smoke"}
 

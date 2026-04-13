@@ -12,7 +12,9 @@ from protocol_to_ecrf.models.schemas import (
 from protocol_to_ecrf.terminology.matcher import CodeItem, Codelist
 
 
-def _field(label: str, confidence: float = 0.9, codelist_oid: str | None = None, data_type="integer") -> ProtocolField:
+def _field(
+    label: str, confidence: float = 0.9, codelist_oid: str | None = None, data_type="integer"
+) -> ProtocolField:
     return ProtocolField(
         oid=f"IT.{label.replace(' ', '_').upper()}",
         label=label,

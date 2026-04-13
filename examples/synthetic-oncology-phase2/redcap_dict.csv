@@ -1,0 +1,16 @@
+Variable / Field Name,Form Name,Section Header,Field Type,Field Label,"Choices, Calculations, OR Slider Labels",Field Note,Text Validation Type OR Show Slider Number,Text Validation Min,Text Validation Max,Identifier?,Branching Logic (Show field only if...),Required Field?,Custom Alignment,Question Number (surveys only),Matrix Group Name,Matrix Ranking?,Field Annotation
+form_notes,protocol_derived_form,,notes,Form notes — draft template,,,,,,,,,,,,,"NEEDS_REVIEW: draft template, human review required before clinical use"
+inclusion_criteria,protocol_derived_form,eligibility,text,Inclusion Criteria,,,,,,,,y,,,,,@NEEDS_REVIEW
+aged_18_to_75_years_at_the,protocol_derived_form,eligibility,text,Aged 18 to 75 years at the time of consent.,,years,integer,18.0,75.0,,,y,,,,,
+histologically_confirmed_g,protocol_derived_form,eligibility,text,Histologically confirmed glioma.,,,,,,,,y,,,,,@NEEDS_REVIEW
+ecog_performance_status_0_,protocol_derived_form,eligibility,text,ECOG performance status 0 or 1.,,,,,,,,y,,,,,@NEEDS_REVIEW
+adequate_haematologic_func,protocol_derived_form,eligibility,text,Adequate haematologic function.,,,,,,,,y,,,,,@NEEDS_REVIEW
+exclusion_criteria,protocol_derived_form,eligibility,text,Exclusion Criteria,,,,,,,,y,,,,,@NEEDS_REVIEW
+pregnant_or_breastfeeding,protocol_derived_form,eligibility,text,Pregnant or breastfeeding.,,,,,,,,y,,,,,@NEEDS_REVIEW
+active_second_malignancy_w,protocol_derived_form,eligibility,text,Active second malignancy within the past 2 years.,,years,,,,,,y,,,,,@NEEDS_REVIEW
+primary_endpoint,protocol_derived_form,outcomes,text,Primary Endpoint,,,,,,,,y,,,,,@NEEDS_REVIEW
+overall_response_rate_at_1,protocol_derived_form,outcomes,radio,Overall response rate at 12 weeks measured by RECIST v1.1.,"1, Complete Response | 2, Partial Response | 3, Stable Disease | 4, Progressive Disease",weeks,,,,,,y,,,,,@NEEDS_REVIEW
+secondary_endpoint,protocol_derived_form,outcomes,text,Secondary Endpoint,,,,,,,,y,,,,,@NEEDS_REVIEW
+progression_free_survival_,protocol_derived_form,outcomes,text,Progression-free survival in months.,,months,,,,,,y,,,,,@NEEDS_REVIEW
+safety_as_measured_by_ctca,protocol_derived_form,outcomes,radio,Safety as measured by CTCAE v5 grade.,"1, Grade 1 (Mild) | 2, Grade 2 (Moderate) | 3, Grade 3 (Severe) | 4, Grade 4 (Life-threatening) | 5, Grade 5 (Death)",,,,,,,y,,,,,@NEEDS_REVIEW
+visit_4,protocol_derived_form,outcomes,text,Visit 4,,Week,,,,,,y,,,,,@NEEDS_REVIEW

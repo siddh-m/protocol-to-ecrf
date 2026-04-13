@@ -8,7 +8,6 @@ Sub-commands:
 
 from __future__ import annotations
 
-import json
 import sys
 from hashlib import blake2b
 from pathlib import Path
@@ -29,8 +28,8 @@ from protocol_to_ecrf.parsers.text import extract_text
 from protocol_to_ecrf.parsers.visit_schedule import parse_visit_schedule
 from protocol_to_ecrf.terminology.matcher import CodelistMatcher, load_catalogue
 from protocol_to_ecrf.utils.constants import SAFETY_BANNER
-from protocol_to_ecrf.validators.roundtrip import validate_odm, validate_redcap
 from protocol_to_ecrf.validators.diff import diff_protocols, render_diff_markdown
+from protocol_to_ecrf.validators.roundtrip import validate_odm, validate_redcap
 
 __version__ = "0.1.0"
 
@@ -80,7 +79,9 @@ def run_parse(
     visit_schedule = parse_visit_schedule(visit_section, pages=pages, source_path=input_path)
 
     study = _derive_study(input_path)
-    form = FormDefinition(oid=f"F.{study.study_oid}", name="Protocol-derived form", fields=bound_fields)
+    form = FormDefinition(
+        oid=f"F.{study.study_oid}", name="Protocol-derived form", fields=bound_fields
+    )
 
     result = ExtractionResult(
         study=study,
@@ -99,7 +100,9 @@ def run_parse(
     redcap_bytes = None
 
     if "odm" in formats:
-        odm_bytes = emit_odm(form=form, fields=bound_fields, codelists=referenced_codelists, study=study)
+        odm_bytes = emit_odm(
+            form=form, fields=bound_fields, codelists=referenced_codelists, study=study
+        )
         (out_dir / "study.xml").write_bytes(odm_bytes)
     if "redcap" in formats:
         redcap_bytes = emit_redcap(form=form, fields=bound_fields, codelists=referenced_codelists)
@@ -146,14 +149,20 @@ def cli() -> None:
 
 @cli.command("parse")
 @click.argument("input_path", type=click.Path(exists=True, path_type=Path))
-@click.option("--out", "out_dir", type=click.Path(path_type=Path), required=True, help="Output directory")
+@click.option(
+    "--out", "out_dir", type=click.Path(path_type=Path), required=True, help="Output directory"
+)
 @click.option(
     "--format",
     "formats",
     default="odm,redcap,json",
     help="Comma-separated list of output formats (odm, redcap, json)",
 )
-@click.option("--use-llm/--no-llm", default=False, help="Enable optional LLM fallback (requires ANTHROPIC_API_KEY)")
+@click.option(
+    "--use-llm/--no-llm",
+    default=False,
+    help="Enable optional LLM fallback (requires ANTHROPIC_API_KEY)",
+)
 @click.option("--quiet", is_flag=True, help="Suppress the safety banner on stderr")
 def parse_cmd(input_path: Path, out_dir: Path, formats: str, use_llm: bool, quiet: bool) -> None:
     """Parse a protocol file and emit eCRF templates."""
@@ -170,7 +179,9 @@ def parse_cmd(input_path: Path, out_dir: Path, formats: str, use_llm: bool, quie
 @cli.command("diff")
 @click.argument("old", type=click.Path(exists=True, path_type=Path))
 @click.argument("new", type=click.Path(exists=True, path_type=Path))
-@click.option("--out", "out_dir", type=click.Path(path_type=Path), required=True, help="Output directory")
+@click.option(
+    "--out", "out_dir", type=click.Path(path_type=Path), required=True, help="Output directory"
+)
 @click.option("--quiet", is_flag=True, help="Suppress the safety banner on stderr")
 def diff_cmd(old: Path, new: Path, out_dir: Path, quiet: bool) -> None:
     """Diff two versions of the same protocol at the field level."""

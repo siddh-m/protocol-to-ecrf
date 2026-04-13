@@ -133,3 +133,14 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Force-include of terminology/catalogue.json so importlib.resources finds it inside the built wheel.
 - **Learnings:** click 8.3 removed CliRunner(mix_stderr=False) — result.stderr works without the kwarg.
 ---
+
+## 2026-04-13 - US-016 + US-017 + US-018 + US-019
+- README.md rewritten: motivation, Mermaid pipeline diagram, installation, usage with real example output, controlled terminology table (8 codelists with sources and NCI concept IDs), Safety Posture (four rules verbatim from AGENTS.md), Limitations, failure walkthrough, MIT license.
+- GitHub Actions CI at .github/workflows/ci.yml: ruff check + ruff format --check + pytest -m "not network and not llm and not smoke"; uploads golden-file diffs as artifacts on failure; CI badge in README.
+- examples/synthetic-oncology-phase2/ committed with input.docx, extracted.json, study.xml, redcap_dict.csv, run.log — ~20 lines each, a reviewer sees real output in 15s without cloning. scripts/regenerate_examples.sh regenerates on demand.
+- tests/test_smoke.py: synthetic end-to-end smoke runs in default CI (exit 0, NEEDS_REVIEW sentinel present in every artifact, confidence histogram asserted) + real-PDF smoke @pytest.mark.smoke + @pytest.mark.network (skipped unless cached PDF present).
+- Final state: 58 passed, 5 skipped across 18 test files; ruff check clean; CLI works end-to-end on all 3 synthetic fixtures.
+- **All 19 stories passing.**
+---
+
+<promise>COMPLETE</promise>

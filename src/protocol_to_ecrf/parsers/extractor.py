@@ -23,7 +23,7 @@ from protocol_to_ecrf.parsers.sections import Section
 
 
 def _stable_oid(label: str, data_type: str) -> str:
-    digest = blake2b(f"{label}|{data_type}".encode("utf-8"), digest_size=8).hexdigest()
+    digest = blake2b(f"{label}|{data_type}".encode(), digest_size=8).hexdigest()
     return f"IT.{digest.upper()}"
 
 

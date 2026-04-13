@@ -41,7 +41,11 @@ def test_range_constraint_is_detected() -> None:
 def test_date_pattern_produces_date_type() -> None:
     from protocol_to_ecrf.parsers.sections import Section
 
-    sec = Section(name="outcomes", pages=[1], text="Primary Endpoint\nDate of progression recorded at every visit.")
+    sec = Section(
+        name="outcomes",
+        pages=[1],
+        text="Primary Endpoint\nDate of progression recorded at every visit.",
+    )
     fields = RuleBasedExtractor().extract([sec])
     assert any(f.data_type == "date" for f in fields)
 

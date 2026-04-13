@@ -1,8 +1,6 @@
 """Shared constants. Sentinel strings live here and are imported everywhere."""
 
-NEEDS_REVIEW_SENTINEL = (
-    "NEEDS_REVIEW: draft template, human review required before clinical use"
-)
+NEEDS_REVIEW_SENTINEL = "NEEDS_REVIEW: draft template, human review required before clinical use"
 
 SAFETY_BANNER = (
     "WARNING: protocol-to-ecrf produces DRAFT CRF templates for human review. "

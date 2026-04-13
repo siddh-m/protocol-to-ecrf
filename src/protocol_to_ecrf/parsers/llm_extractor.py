@@ -42,7 +42,12 @@ Rules — these are non-negotiable:
 
 def _parse_json_dict(content: Any) -> list[dict[str, Any]]:
     """Tolerant JSON-array parser matching the auto-apply pattern."""
-    if isinstance(content, list) and content and isinstance(content[0], dict) and "text" in content[0]:
+    if (
+        isinstance(content, list)
+        and content
+        and isinstance(content[0], dict)
+        and "text" in content[0]
+    ):
         content = "".join(block.get("text", "") for block in content)
     if isinstance(content, str):
         stripped = content.strip()

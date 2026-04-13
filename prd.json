@@ -283,7 +283,7 @@
         "README links to examples/ and preview/ so a reviewer can inspect output without cloning"
       ],
       "priority": 16,
-      "passes": false,
+      "passes": true,
       "notes": "Tone: humble, concrete, safety-aware. Avoid marketing voice. The README is the reviewer's first impression — treat it as an interview artefact. Pin specific versions (Python 3.13, ODM 1.3.2, CTCAE v5) so claims are falsifiable."
     },
     {
@@ -299,7 +299,7 @@
         "CI passes on the initial scaffold (empty test suite is acceptable for the first push; real tests land as later stories complete)"
       ],
       "priority": 17,
-      "passes": false,
+      "passes": true,
       "notes": "Do NOT run network or llm or smoke markers in CI — those require credentials or external I/O. Keep the workflow under 60 lines; it's plumbing, not the project."
     },
     {
@@ -314,7 +314,7 @@
         "Regeneration script scripts/regenerate_examples.sh runs the CLI against the synthetic fixture and refreshes examples/ — committed alongside the outputs so reviewers can reproduce"
       ],
       "priority": 18,
-      "passes": false,
+      "passes": true,
       "notes": "This is the 'repo as portfolio' affordance — a recruiter or hiring manager should see real output in 15 seconds without cloning or installing anything. Commit binary DOCX only if small (<100KB)."
     },
     {
@@ -331,7 +331,7 @@
         "Response ends with <promise>COMPLETE</promise>"
       ],
       "priority": 19,
-      "passes": false,
+      "passes": true,
       "notes": "Use a small, public, non-controversial protocol — e.g. a phase 1 healthy volunteer study from a large academic sponsor. The smoke test must accept imperfect extraction on real-world input (>= 1 field, not an exact count) because real PDFs are messy. This is the final story — after it passes, reply with <promise>COMPLETE</promise> exactly as shown."
     }
   ]

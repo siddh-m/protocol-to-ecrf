@@ -1,0 +1,272 @@
+{
+  "study": {
+    "study_oid": "S.56051263",
+    "short_title": "Minimal Oncology",
+    "protocol_id": "minimal_oncology",
+    "version": "1.0",
+    "sponsor": null
+  },
+  "forms": [
+    {
+      "oid": "F.S.56051263",
+      "name": "Protocol-derived form",
+      "fields": [
+        {
+          "oid": "IT.B1699D9A6C3CD9A4",
+          "label": "Inclusion Criteria",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "eligibility",
+            "excerpt": "Inclusion Criteria"
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.89D2C547BFC7B3A2",
+          "label": "Aged 18 to 75 years at the time of consent.",
+          "data_type": "integer",
+          "units": "years",
+          "required": true,
+          "constraints": {
+            "min": 18.0,
+            "max": 75.0
+          },
+          "codelist_oid": null,
+          "confidence": 0.85,
+          "provenance": {
+            "page": 1,
+            "section": "eligibility",
+            "excerpt": "Aged 18 to 75 years at the time of consent."
+          },
+          "source": "rule",
+          "needs_human_review": false
+        },
+        {
+          "oid": "IT.FE2D62B89A8750D4",
+          "label": "Histologically confirmed glioma.",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "eligibility",
+            "excerpt": "Histologically confirmed glioma."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.9188BCF61618C351",
+          "label": "ECOG performance status 0 or 1.",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "eligibility",
+            "excerpt": "ECOG performance status 0 or 1."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.B806DE0FE406CE6E",
+          "label": "Adequate haematologic function.",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "eligibility",
+            "excerpt": "Adequate haematologic function."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.F711098F67887C78",
+          "label": "Exclusion Criteria",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "eligibility",
+            "excerpt": "Exclusion Criteria"
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.F6BB98223A6A8A5F",
+          "label": "Pregnant or breastfeeding.",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "eligibility",
+            "excerpt": "Pregnant or breastfeeding."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.AD3C47733436CDF5",
+          "label": "Active second malignancy within the past 2 years.",
+          "data_type": "text",
+          "units": "years",
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "eligibility",
+            "excerpt": "Active second malignancy within the past 2 years."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.40CB2CC7A41A768C",
+          "label": "Primary Endpoint",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "outcomes",
+            "excerpt": "Primary Endpoint"
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.C1651A3490A5AC5E",
+          "label": "Overall response rate at 12 weeks measured by RECIST v1.1.",
+          "data_type": "text",
+          "units": "weeks",
+          "required": true,
+          "constraints": {},
+          "codelist_oid": "CL.OUTCOME_GRADE",
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "outcomes",
+            "excerpt": "Overall response rate at 12 weeks measured by RECIST v1.1."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.9DABC3B428336065",
+          "label": "Secondary Endpoint",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "outcomes",
+            "excerpt": "Secondary Endpoint"
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.E798476677543F02",
+          "label": "Progression-free survival in months.",
+          "data_type": "text",
+          "units": "months",
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "outcomes",
+            "excerpt": "Progression-free survival in months."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.926FE36D6F51A97D",
+          "label": "Safety as measured by CTCAE v5 grade.",
+          "data_type": "text",
+          "units": null,
+          "required": true,
+          "constraints": {},
+          "codelist_oid": "CL.SEVERITY_CTCAE_V5",
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "outcomes",
+            "excerpt": "Safety as measured by CTCAE v5 grade."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        },
+        {
+          "oid": "IT.B63E21B6A3F36AC9",
+          "label": "Visit 4",
+          "data_type": "text",
+          "units": "Week",
+          "required": true,
+          "constraints": {},
+          "codelist_oid": null,
+          "confidence": 0.7,
+          "provenance": {
+            "page": 1,
+            "section": "outcomes",
+            "excerpt": "Visit 4 — Week 12 (primary endpoint)."
+          },
+          "source": "rule",
+          "needs_human_review": true
+        }
+      ]
+    }
+  ],
+  "eligibility": [],
+  "visit_schedule": {
+    "visits": [
+      "Visit 1 — Screening, Day -14 to Day 0.",
+      "Visit 2 — Baseline, Day 1.",
+      "Visit 3 — Week 4."
+    ],
+    "assessments": [],
+    "cells": [],
+    "source_pages": [
+      1
+    ]
+  },
+  "status": "draft-needs-review"
+}

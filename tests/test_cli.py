@@ -6,7 +6,13 @@ from click.testing import CliRunner
 
 from protocol_to_ecrf.cli.main import cli
 
-SYNTHETIC = Path(__file__).resolve().parent / "fixtures" / "protocols" / "synthetic" / "minimal_oncology.docx"
+SYNTHETIC = (
+    Path(__file__).resolve().parent
+    / "fixtures"
+    / "protocols"
+    / "synthetic"
+    / "minimal_oncology.docx"
+)
 
 
 def test_version_flag() -> None:

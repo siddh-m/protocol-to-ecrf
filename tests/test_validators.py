@@ -8,7 +8,6 @@ from protocol_to_ecrf.models.schemas import (
     SourceRef,
     StudyMetadata,
 )
-from protocol_to_ecrf.terminology.matcher import CodeItem, Codelist
 from protocol_to_ecrf.validators.roundtrip import validate_odm, validate_redcap
 
 

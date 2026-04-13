@@ -1,0 +1,176 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ODM xmlns="http://www.cdisc.org/ns/odm/v1.3" FileOID="FILE.S.56051263" FileType="Snapshot" ODMVersion="1.3.2">
+  <Study OID="S.56051263">
+    <GlobalVariables>
+      <StudyName>Minimal Oncology</StudyName>
+      <StudyDescription>NEEDS_REVIEW: draft template, human review required before clinical use | protocol_id=minimal_oncology version=1.0</StudyDescription>
+      <ProtocolName>minimal_oncology</ProtocolName>
+    </GlobalVariables>
+    <MetaDataVersion OID="MDV.S.56051263.v1" Name="Minimal Oncology — metadata v1">
+      <StudyEventDef OID="SE.F.S.56051263" Name="Protocol-derived form" Repeating="No" Type="Scheduled">
+        <FormRef FormOID="F.S.56051263" Mandatory="Yes"/>
+      </StudyEventDef>
+      <FormDef OID="F.S.56051263" Name="Protocol-derived form" Repeating="No">
+        <ItemGroupRef ItemGroupOID="IG.F.S.56051263" Mandatory="Yes"/>
+        <Annotation SeqNum="1">
+          <Comment>NEEDS_REVIEW: draft template, human review required before clinical use</Comment>
+        </Annotation>
+      </FormDef>
+      <ItemGroupDef OID="IG.F.S.56051263" Name="Protocol-derived form items" Repeating="No">
+        <ItemRef ItemOID="IT.B1699D9A6C3CD9A4" OrderNumber="1" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.89D2C547BFC7B3A2" OrderNumber="2" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.FE2D62B89A8750D4" OrderNumber="3" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.9188BCF61618C351" OrderNumber="4" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.B806DE0FE406CE6E" OrderNumber="5" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.F711098F67887C78" OrderNumber="6" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.F6BB98223A6A8A5F" OrderNumber="7" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.AD3C47733436CDF5" OrderNumber="8" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.40CB2CC7A41A768C" OrderNumber="9" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.C1651A3490A5AC5E" OrderNumber="10" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.9DABC3B428336065" OrderNumber="11" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.E798476677543F02" OrderNumber="12" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.926FE36D6F51A97D" OrderNumber="13" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.B63E21B6A3F36AC9" OrderNumber="14" Mandatory="Yes"/>
+      </ItemGroupDef>
+      <ItemDef OID="IT.B1699D9A6C3CD9A4" Name="Inclusion Criteria" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Inclusion Criteria</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.89D2C547BFC7B3A2" Name="Aged 18 to 75 years at the tim" DataType="integer">
+        <Question>
+          <TranslatedText xml:lang="en">Aged 18 to 75 years at the time of consent.</TranslatedText>
+        </Question>
+      </ItemDef>
+      <ItemDef OID="IT.FE2D62B89A8750D4" Name="Histologically confirmed gliom" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Histologically confirmed glioma.</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.9188BCF61618C351" Name="ECOG performance status 0 or 1" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">ECOG performance status 0 or 1.</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.B806DE0FE406CE6E" Name="Adequate haematologic function" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Adequate haematologic function.</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.F711098F67887C78" Name="Exclusion Criteria" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Exclusion Criteria</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.F6BB98223A6A8A5F" Name="Pregnant or breastfeeding." DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Pregnant or breastfeeding.</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.AD3C47733436CDF5" Name="Active second malignancy withi" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Active second malignancy within the past 2 years.</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.40CB2CC7A41A768C" Name="Primary Endpoint" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Primary Endpoint</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.C1651A3490A5AC5E" Name="Overall response rate at 12 we" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Overall response rate at 12 weeks measured by RECIST v1.1.</TranslatedText>
+        </Question>
+        <CodeListRef CodeListOID="CL.OUTCOME_GRADE"/>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.9DABC3B428336065" Name="Secondary Endpoint" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Secondary Endpoint</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.E798476677543F02" Name="Progression-free survival in m" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Progression-free survival in months.</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.926FE36D6F51A97D" Name="Safety as measured by CTCAE v5" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Safety as measured by CTCAE v5 grade.</TranslatedText>
+        </Question>
+        <CodeListRef CodeListOID="CL.SEVERITY_CTCAE_V5"/>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <ItemDef OID="IT.B63E21B6A3F36AC9" Name="Visit 4" DataType="text">
+        <Question>
+          <TranslatedText xml:lang="en">Visit 4</TranslatedText>
+        </Question>
+        <Alias Context="internal" Name="needs_review"/>
+      </ItemDef>
+      <CodeList OID="CL.SEVERITY_CTCAE_V5" Name="CTCAE v5 Severity Grade" DataType="text">
+        <CodeListItem CodedValue="1">
+          <Decode>
+            <TranslatedText xml:lang="en">Grade 1 (Mild)</TranslatedText>
+          </Decode>
+          <Alias Context="CDISC-CT" Name="C41338"/>
+        </CodeListItem>
+        <CodeListItem CodedValue="2">
+          <Decode>
+            <TranslatedText xml:lang="en">Grade 2 (Moderate)</TranslatedText>
+          </Decode>
+          <Alias Context="CDISC-CT" Name="C41339"/>
+        </CodeListItem>
+        <CodeListItem CodedValue="3">
+          <Decode>
+            <TranslatedText xml:lang="en">Grade 3 (Severe)</TranslatedText>
+          </Decode>
+          <Alias Context="CDISC-CT" Name="C41340"/>
+        </CodeListItem>
+        <CodeListItem CodedValue="4">
+          <Decode>
+            <TranslatedText xml:lang="en">Grade 4 (Life-threatening)</TranslatedText>
+          </Decode>
+          <Alias Context="CDISC-CT" Name="C41341"/>
+        </CodeListItem>
+        <CodeListItem CodedValue="5">
+          <Decode>
+            <TranslatedText xml:lang="en">Grade 5 (Death)</TranslatedText>
+          </Decode>
+          <Alias Context="CDISC-CT" Name="C48275"/>
+        </CodeListItem>
+      </CodeList>
+      <CodeList OID="CL.OUTCOME_GRADE" Name="Clinical Outcome Grade" DataType="text">
+        <CodeListItem CodedValue="CR">
+          <Decode>
+            <TranslatedText xml:lang="en">Complete Response</TranslatedText>
+          </Decode>
+        </CodeListItem>
+        <CodeListItem CodedValue="PR">
+          <Decode>
+            <TranslatedText xml:lang="en">Partial Response</TranslatedText>
+          </Decode>
+        </CodeListItem>
+        <CodeListItem CodedValue="SD">
+          <Decode>
+            <TranslatedText xml:lang="en">Stable Disease</TranslatedText>
+          </Decode>
+        </CodeListItem>
+        <CodeListItem CodedValue="PD">
+          <Decode>
+            <TranslatedText xml:lang="en">Progressive Disease</TranslatedText>
+          </Decode>
+        </CodeListItem>
+      </CodeList>
+    </MetaDataVersion>
+  </Study>
+</ODM>

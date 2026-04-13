@@ -59,9 +59,9 @@ def emit_odm(
     study_el = etree.SubElement(root, _qn("Study"), attrib={"OID": study.study_oid})
     gv = etree.SubElement(study_el, _qn("GlobalVariables"))
     etree.SubElement(gv, _qn("StudyName")).text = study.short_title
-    etree.SubElement(gv, _qn("StudyDescription")).text = (
-        f"{NEEDS_REVIEW_SENTINEL} | protocol_id={study.protocol_id} version={study.version}"
-    )
+    etree.SubElement(
+        gv, _qn("StudyDescription")
+    ).text = f"{NEEDS_REVIEW_SENTINEL} | protocol_id={study.protocol_id} version={study.version}"
     etree.SubElement(gv, _qn("ProtocolName")).text = study.protocol_id
 
     metadata = etree.SubElement(
@@ -135,7 +135,11 @@ def emit_odm(
             },
         )
         question = etree.SubElement(item, _qn("Question"))
-        tt = etree.SubElement(question, _qn("TranslatedText"), attrib={"{http://www.w3.org/XML/1998/namespace}lang": "en"})
+        tt = etree.SubElement(
+            question,
+            _qn("TranslatedText"),
+            attrib={"{http://www.w3.org/XML/1998/namespace}lang": "en"},
+        )
         tt.text = field.label
         if field.codelist_oid:
             etree.SubElement(
