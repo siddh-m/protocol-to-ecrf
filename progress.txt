@@ -98,3 +98,11 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Low-confidence (needs_human_review) fields get @NEEDS_REVIEW in Field Annotation so they are instantly visible to a reviewer.
 - Deterministic snake_case variable names <=26 chars.
 ---
+
+## 2026-04-13 - US-011
+- validate_odm(): re-parses emitted XML, walks ItemDef elements, asserts (oid, data_type) parity and needs_review alias propagation.
+- validate_redcap(): re-parses CSV, asserts 18-column invariant, row count parity, Field Annotation propagation for low-confidence fields, and radio-field choices presence.
+- ValidationReport pydantic model carries passed flag + diagnostic lists (missing_fields, extra_fields, type_mismatches, low_confidence_flagged, error_messages).
+- Mutation tests: (1) corrupted ODM with dropped ItemDef fails validation; (2) REDCap CSV with dropped Field Annotation column fails validation.
+- JSON intermediate emitter in emitters/json_intermediate.py serialises ExtractionResult with pydantic v2 model_dump_json for downstream inspection.
+---

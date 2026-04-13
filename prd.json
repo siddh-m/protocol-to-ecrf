@@ -194,7 +194,7 @@
         "One mutation round-trip test per validator: deliberately corrupt an emitted artifact (drop an ItemDef; remove a column) and assert validate_* returns passed=False with a clear error_message"
       ],
       "priority": 11,
-      "passes": false,
+      "passes": true,
       "notes": "The XSD is a nice-to-have — do NOT block this story on sourcing it. Structural equivalence (the six element types present, referential integrity between ItemRef and ItemDef) is sufficient for v1. Mutation tests guard against silent validator bugs where the validator rubber-stamps anything."
     },
     {
