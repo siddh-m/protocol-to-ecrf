@@ -21,3 +21,11 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Sentinel strings are module-level constants in `src/protocol_to_ecrf/utils/constants.py`, imported everywhere — never inlined.
 
 ---
+
+## 2026-04-13 - US-001
+- Scaffolded pyproject.toml with runtime deps (pdfplumber, python-docx, lxml, pydantic, click, tenacity, anthropic) and dev deps (pytest, pytest-asyncio, ruff) via uv.
+- Created __init__.py files under src/protocol_to_ecrf/{models,parsers,emitters,validators,terminology,cli,utils} and tests/.
+- Verified imports via `uv run python -c "import pdfplumber, docx, lxml, pydantic, click, tenacity, anthropic"`.
+- Files changed: pyproject.toml, uv.lock, src/protocol_to_ecrf/**/__init__.py, tests/__init__.py.
+- **Learnings:** uv automatically pins recent versions; pdfplumber pulled pypdfium2 transitively without issue on Windows 11 + Python 3.13.
+---

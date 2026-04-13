@@ -20,7 +20,7 @@
         "uv run python -c \"import pdfplumber, docx, lxml, pydantic, click, tenacity, anthropic\" runs without ImportError"
       ],
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "notes": "Use uv init --name protocol-to-ecrf. Do NOT overwrite any existing scaffold files — they carry the Ralph loop config and safety rules. The pyproject.toml uv init creates will need ruff/pytest sections added, not replaced."
     },
     {
