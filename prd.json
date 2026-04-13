@@ -176,7 +176,7 @@
         "tests/test_redcap_emitter.py has a golden-file test per synthetic fixture against tests/fixtures/expected/<fixture>.csv"
       ],
       "priority": 10,
-      "passes": false,
+      "passes": true,
       "notes": "REDCap is picky about column names — keep them verbatim including the question marks and OR separators. CSV must be UTF-8 with no BOM. Use python stdlib csv.DictWriter with QUOTE_MINIMAL. The REDCap column list is not negotiable — it's what REDCap's data dictionary importer expects."
     },
     {

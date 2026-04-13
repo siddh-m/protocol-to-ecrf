@@ -90,3 +90,11 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Determinism verified: same input -> byte-identical output.
 - Tests assert the emitted elements subset is within the allowed set -- acts as a guard against future scope creep into full ODM.
 ---
+
+## 2026-04-13 - US-010
+- REDCap data dictionary CSV emitter shipping the 18 canonical columns verbatim.
+- Codelist-bound fields emit Field Type=radio with choices formatted as "1, Yes | 2, No".
+- First data row is a synthetic form_notes field carrying the NEEDS_REVIEW sentinel in Field Annotation.
+- Low-confidence (needs_human_review) fields get @NEEDS_REVIEW in Field Annotation so they are instantly visible to a reviewer.
+- Deterministic snake_case variable names <=26 chars.
+---
