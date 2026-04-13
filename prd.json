@@ -230,7 +230,7 @@
         "Integration point: the CLI parse command calls the LLM extractor only when use_llm=True AND the rule-based pass is below threshold"
       ],
       "priority": 13,
-      "passes": false,
+      "passes": true,
       "notes": "Mirror the auto-apply pattern exactly: lazy langchain_anthropic import, llm: Any | None = None kwarg, _StubLLM for tests, tenacity retry envelope in utils/llm.py. The LLM output must be validated through the same ProtocolField pydantic model as rule-based output — no schema bypass."
     },
     {

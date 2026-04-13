@@ -113,3 +113,12 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Documented file:// fallback via python -m http.server in preview/README.md.
 - Prominent DRAFT banner at the top of index.html so reviewers cant miss the status.
 ---
+
+## 2026-04-13 - US-013
+- LlmExtractor with canonical llm: Any | None = None constructor; anthropic SDK imported lazily inside _build_default_llm.
+- should_trigger(rule_field_count) gates on PROTOCOL_TO_ECRF_USE_LLM env flag AND under-threshold rule-based output.
+- System prompt forbids fabrication; LLM-sourced fields always confidence=0.6 (below 0.8 review threshold, so always flagged needs_human_review).
+- Shared tenacity retry envelope in utils/llm.py::llm_ainvoke.
+- _StubLLM test fixture mirrors the auto-apply pattern (captures calls for prompt assertions) and is marked @pytest.mark.llm so it auto-skips in default runs.
+- Malformed JSON / empty array / wrong section all handled gracefully.
+---
