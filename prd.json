@@ -54,7 +54,7 @@
         "uv run pytest tests/test_text_extractor.py passes"
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "notes": "pdfplumber.open(path).pages is a lazy iterator — materialise into a list so repeat iteration works. python-docx Document(path).paragraphs is flat; bucket every PARAGRAPHS_PER_PAGE paragraphs into one Page. Strip null bytes from extracted text."
     },
     {

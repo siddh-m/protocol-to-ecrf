@@ -37,3 +37,11 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Test: tests/test_schemas.py covers the threshold flip at 0.8 and a full ExtractionResult JSON round-trip.
 - **Learnings:** Pydantic v2 computed_field gets serialised by default — to allow round-trip with extra='forbid' either use exclude= or (simpler) set extra='ignore' so the dumped computed field is ignored on reload and recomputed. Also added `pythonpath = ["src"]` to pytest config for the src/ layout.
 ---
+
+## 2026-04-13 - US-003
+- Built extract_text(path) dispatching on .pdf (pdfplumber) and .docx (python-docx).
+- Page pydantic model with number (1-indexed) + text.
+- DOCX synthesises pages via PARAGRAPHS_PER_PAGE = 40.
+- Tests cover missing file, unsupported suffix, multi-page DOCX, empty DOCX.
+- **Learnings:** pdfplumber.open() is a context manager; extract_text() returns None on empty pages, coerce to "".
+---
