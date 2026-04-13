@@ -45,3 +45,10 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Tests cover missing file, unsupported suffix, multi-page DOCX, empty DOCX.
 - **Learnings:** pdfplumber.open() is a context manager; extract_text() returns None on empty pages, coerce to "".
 ---
+
+## 2026-04-13 - US-004
+- Implemented detect_sections(pages) in src/protocol_to_ecrf/parsers/sections.py.
+- Heading regex covers visit_schedule, eligibility, outcomes, ae_reporting variants (IGNORECASE + MULTILINE).
+- Unmatched pages fall into a trailing or leading "other" bucket.
+- 8 test cases green: all 4 targets, missing sections, no headings, case insensitivity, text concatenation, empty input, helper enum, extra-field rejection.
+---

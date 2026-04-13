@@ -70,7 +70,7 @@
         "tests/test_sections.py covers: all four target sections present, missing sections, overlapping headings, case-insensitive matching"
       ],
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "notes": "Compile regexes with re.IGNORECASE | re.MULTILINE at module level. A section runs from its heading to the next heading in source order. Keep the heading patterns in a module-level dict so future extensions are one-line additions."
     },
     {
