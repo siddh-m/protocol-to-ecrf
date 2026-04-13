@@ -212,7 +212,7 @@
         "No npm, no package.json, no node_modules — the directory contains only index.html, preview.js, README.md, and optionally a preview.css"
       ],
       "priority": 12,
-      "passes": false,
+      "passes": true,
       "notes": "file:// fetch is blocked in Chrome but works in Firefox — document both and recommend the python -m http.server fallback. Use DOMParser for the XML. Keep preview.js under 200 lines. The whole preview folder should be copy-pasteable into any static host."
     },
     {

@@ -106,3 +106,10 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Mutation tests: (1) corrupted ODM with dropped ItemDef fails validation; (2) REDCap CSV with dropped Field Annotation column fails validation.
 - JSON intermediate emitter in emitters/json_intermediate.py serialises ExtractionResult with pydantic v2 model_dump_json for downstream inspection.
 ---
+
+## 2026-04-13 - US-012
+- Vanilla HTML + CSS + JS form preview under preview/ (no npm, no build step).
+- preview.js parses emitted ODM-XML via DOMParser, resolves CodeListRef to radio groups, surfaces Annotation/Comment as a draft banner and Alias[name=needs_review] as a yellow pill.
+- Documented file:// fallback via python -m http.server in preview/README.md.
+- Prominent DRAFT banner at the top of index.html so reviewers cant miss the status.
+---

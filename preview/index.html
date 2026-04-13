@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>protocol-to-ecrf — form preview</title>
+<link rel="stylesheet" href="preview.css" />
+</head>
+<body>
+<header>
+  <div class="draft-banner">
+    DRAFT — assistive tool output, review before clinical use
+  </div>
+  <h1>protocol-to-ecrf — CRF preview</h1>
+  <p class="subtitle">
+    This preview renders an emitted ODM-XML file as a native HTML form for
+    visual inspection. It is a reviewer convenience; generated CRFs must
+    still be validated against the source protocol before clinical use.
+  </p>
+  <div class="controls">
+    <label>ODM file:
+      <input type="text" id="odm-path" value="../examples/synthetic-oncology-phase2/study.xml" />
+    </label>
+    <button id="load-btn" type="button">Load</button>
+  </div>
+  <div id="status" class="status"></div>
+</header>
+<main id="forms"></main>
+<footer>
+  <p>
+    File open from <code>file://</code> is blocked by some browsers. If
+    loading fails, run <code>python -m http.server</code> in the repo root
+    and open <a href="http://localhost:8000/preview/">http://localhost:8000/preview/</a>.
+  </p>
+</footer>
+<script src="preview.js"></script>
+</body>
+</html>

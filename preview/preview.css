@@ -1,0 +1,166 @@
+:root {
+  --draft: #fff3c4;
+  --draft-border: #b08900;
+  --review: #fff3c4;
+  --review-border: #b08900;
+  --bg: #fafafa;
+  --fg: #1b1f23;
+  --muted: #59636e;
+  --accent: #0969da;
+  --card: #ffffff;
+  --card-border: #d0d7de;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  margin: 0;
+  padding: 0 1.5rem 3rem;
+  line-height: 1.5;
+}
+
+header {
+  max-width: 960px;
+  margin: 0 auto;
+  padding-top: 2rem;
+}
+
+.draft-banner {
+  background: var(--draft);
+  border: 2px solid var(--draft-border);
+  color: #5a4500;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+h1 { margin: 0 0 0.5rem; font-size: 1.8rem; }
+.subtitle { color: var(--muted); margin-bottom: 1.5rem; }
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.controls label {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.controls input[type="text"] {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+.controls button {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 0.9rem;
+  min-height: 1.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.status.error { color: #cf222e; }
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-card h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.3rem;
+}
+
+.form-card .form-notes {
+  background: var(--draft);
+  border-left: 4px solid var(--draft-border);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+  color: #5a4500;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.field label {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="date"],
+.field select {
+  padding: 0.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.field .radio-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.field .radio-group label {
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.review-banner {
+  display: inline-block;
+  background: var(--review);
+  border: 1px solid var(--review-border);
+  color: #5a4500;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+footer {
+  max-width: 960px;
+  margin: 2rem auto 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+footer code { background: #eee; padding: 0.1rem 0.3rem; border-radius: 3px; }
