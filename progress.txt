@@ -29,3 +29,11 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Files changed: pyproject.toml, uv.lock, src/protocol_to_ecrf/**/__init__.py, tests/__init__.py.
 - **Learnings:** uv automatically pins recent versions; pdfplumber pulled pypdfium2 transitively without issue on Windows 11 + Python 3.13.
 ---
+
+## 2026-04-13 - US-002
+- Defined Pydantic v2 schemas: StudyMetadata, SourceRef, ProtocolField, EligibilityCriterion, VisitSchedule, FormDefinition, ExtractionResult.
+- `ProtocolField.needs_human_review` is a computed_field returning confidence < CONFIDENCE_REVIEW_THRESHOLD (0.8).
+- Central sentinel constants live in src/protocol_to_ecrf/utils/constants.py: NEEDS_REVIEW_SENTINEL, SAFETY_BANNER, CONFIDENCE_REVIEW_THRESHOLD, MIN_FIELDS_THRESHOLD.
+- Test: tests/test_schemas.py covers the threshold flip at 0.8 and a full ExtractionResult JSON round-trip.
+- **Learnings:** Pydantic v2 computed_field gets serialised by default — to allow round-trip with extra='forbid' either use exclude= or (simpler) set extra='ignore' so the dumped computed field is ignored on reload and recomputed. Also added `pythonpath = ["src"]` to pytest config for the src/ layout.
+---

@@ -30,6 +30,7 @@ quote-style = "double"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+pythonpath = ["src"]
 markers = [
     "network: tests that require network access (skipped by default)",
     "llm: tests that require a live LLM API key (skipped by default)",

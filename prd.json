@@ -37,7 +37,7 @@
         "tests/test_schemas.py round-trips one populated ExtractionResult through model_dump_json and model_validate_json without loss"
       ],
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "notes": "Pydantic v2 only. The confidence < 0.8 threshold is the safety contract — it surfaces in US-009, US-010, and US-011 validators. Keep excerpt bounded (400 chars) so serialised output stays readable."
     },
     {
