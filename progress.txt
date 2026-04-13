@@ -52,3 +52,10 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Unmatched pages fall into a trailing or leading "other" bucket.
 - 8 test cases green: all 4 targets, missing sections, no headings, case insensitivity, text concatenation, empty input, helper enum, extra-field rejection.
 ---
+
+## 2026-04-13 - US-005
+- Built scripts/build_fixtures.py (regenerable) producing 3 synthetic DOCX protocols: minimal_oncology, phase2_cardio, paediatric_rct.
+- tests/conftest.py: pytest_collection_modifyitems auto-skips @pytest.mark.network/llm/smoke unless -m requested; parametrised protocol_fixture yields each synthetic DOCX.
+- tests/test_utils.py: normalize_odm helper strips volatile attrs (CreationDateTime, FileOID, AsOfDateTime) and stable-sorts attributes for deterministic golden-file diffs.
+- tests/fixtures/{protocols/real,expected}/README.md explain the gitignored real-PDF cache and golden-file convention.
+---

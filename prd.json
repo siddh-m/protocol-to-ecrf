@@ -87,7 +87,7 @@
         "uv run pytest -m 'not network and not llm' discovers and runs all non-network tests"
       ],
       "priority": 5,
-      "passes": false,
+      "passes": true,
       "notes": "Create the synthetic DOCX files programmatically in a one-shot helper script under scripts/build_fixtures.py so they're regenerable — commit both the script and its output. Each synthetic protocol should have 5-12 data collection fields across the four sections. The normalize_odm helper is load-bearing for US-009 golden tests, keep it in tests/ not src/."
     },
     {
