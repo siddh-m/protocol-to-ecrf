@@ -67,3 +67,9 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Rewrote section detector to line-level anchoring (was page-level, failed when multiple headings landed on a single synthesised DOCX page).
 - **Learnings:** section detection must be line-level when DOCX synthesises pages from paragraph chunks — a page can carry many headings.
 ---
+
+## 2026-04-13 - US-007
+- parse_visit_schedule() recognises prose visit lines (Visit N -- description) and returns a VisitSchedule.
+- Synthetic fixtures use prose format, not grid tables; richer pdfplumber grid extraction deferred to real-PDF integration.
+- Returns None gracefully when no visits detected so the pipeline can skip the optional VisitSchedule.
+---

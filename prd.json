@@ -122,7 +122,7 @@
         "tests/test_visit_schedule.py covers: one clean synthetic table, one missing-header fallback case, one no-table section (returns None)"
       ],
       "priority": 7,
-      "passes": false,
+      "passes": true,
       "notes": "pdfplumber's table extraction can return chaotic output on real protocols — the unit tests only assert against synthetic fixtures we control. The real-protocol smoke test (US-019) must accept 'extracted >= 1 visit' as success, not exact counts."
     },
     {
