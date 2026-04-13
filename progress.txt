@@ -81,3 +81,12 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Catalogue loader uses importlib.resources so the JSON ships correctly once we wheel-build.
 - **Learnings:** importlib.resources.files() is the right way to ship JSON data bundled with a package; avoids __file__ hacks.
 ---
+
+## 2026-04-13 - US-009
+- Built OpenClinica-compatible ODM-XML 1.3.2 emitter locked to the six-element subset: Study, MetaDataVersion, StudyEventDef, FormDef, ItemGroupDef, ItemDef, CodeList (plus structural helpers: GlobalVariables, Annotation, Comment, Question, TranslatedText, Alias, CodeListRef, ItemRef, FormRef, ItemGroupRef, CodeListItem, Decode).
+- Every FormDef carries a NEEDS_REVIEW Annotation/Comment.
+- Fields with needs_human_review carry an <Alias Context="internal" Name="needs_review"/> child.
+- CodeList entries emit NCI concept IDs as <Alias Context="CDISC-CT" Name="Cxxxxx"/>.
+- Determinism verified: same input -> byte-identical output.
+- Tests assert the emitted elements subset is within the allowed set -- acts as a guard against future scope creep into full ODM.
+---

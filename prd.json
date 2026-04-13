@@ -158,7 +158,7 @@
         "tests/test_odm_emitter.py has a determinism test: running the emitter twice on the same input yields identical bytes"
       ],
       "priority": 9,
-      "passes": false,
+      "passes": true,
       "notes": "DO NOT attempt full ODM compliance. The six-element contract is load-bearing — if Ralph catches itself emitting other elements, stop and reconsider. Use lxml.etree.Element (not ElementTree) with explicit nsmap={None:'http://www.cdisc.org/ns/odm/v1.3'}. Write the minimal.xml reference BEFORE the emitter so tests have a target."
     },
     {
