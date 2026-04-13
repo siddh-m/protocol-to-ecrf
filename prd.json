@@ -248,7 +248,7 @@
         "tests/test_cli.py uses click.testing.CliRunner to cover: happy-path parse on a synthetic fixture, --quiet suppresses the banner, validation failure triggers exit 2, --version works"
       ],
       "priority": 14,
-      "passes": false,
+      "passes": true,
       "notes": "The banner goes to stderr so it doesn't contaminate piped stdout. --quiet disables only the banner, NOT the validation summary. Exit codes: 0 ok, 1 unexpected error, 2 validation failed — document these in the CLI --help epilog."
     },
     {
@@ -265,7 +265,7 @@
         "tests/test_diff.py covers: pure-addition case, pure-removal case, type change, codelist re-binding, no-op diff (zero changes across the board)"
       ],
       "priority": 15,
-      "passes": false,
+      "passes": true,
       "notes": "Reuse the existing extractor end-to-end — do not write a second parsing pipeline. Determinism from US-009 (content-hash OIDs) is load-bearing here: unstable OIDs would make diff mode useless. Keep the markdown output scannable — a reviewer should read it in under a minute."
     },
     {

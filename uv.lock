@@ -522,7 +522,7 @@ wheels = [
 [[package]]
 name = "protocol-to-ecrf"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "anthropic" },
     { name = "click" },

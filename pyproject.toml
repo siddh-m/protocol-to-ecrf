@@ -17,6 +17,16 @@ dependencies = [
 [project.scripts]
 protocol2ecrf = "protocol_to_ecrf.cli.main:cli"
 
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/protocol_to_ecrf"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/protocol_to_ecrf/terminology/catalogue.json" = "protocol_to_ecrf/terminology/catalogue.json"
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"

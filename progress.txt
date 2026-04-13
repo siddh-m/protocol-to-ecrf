@@ -122,3 +122,14 @@ CLAUDE.md — they are the contract from iteration 1.)
 - _StubLLM test fixture mirrors the auto-apply pattern (captures calls for prompt assertions) and is marked @pytest.mark.llm so it auto-skips in default runs.
 - Malformed JSON / empty array / wrong section all handled gracefully.
 ---
+
+## 2026-04-13 - US-014 + US-015
+- Click CLI with subcommands: parse, diff, --version.
+- Safety WARNING banner prints to stderr on every run unless --quiet.
+- run_parse() chains text extraction -> section detection -> rule-based extractor -> codelist matcher -> emitters -> round-trip validators; exits 2 on validation failure with a clear failing-field list on stderr.
+- diff command: parses two protocol versions, runs diff_protocols() (set-diff on ProtocolField by OID, with per-field change reasons), emits diff.json + human-readable diff.md.
+- End-to-end smoke: `uv run protocol2ecrf parse minimal_oncology.docx --out <dir>` produced study.xml + redcap_dict.csv + extracted.json with 14 fields, 13 flagged needs_human_review (expected: rule-based is conservative, most eligibility lines are "text" at 0.7 confidence).
+- Build system: added [build-system] hatchling + [tool.hatch.build.targets.wheel] targeting src/protocol_to_ecrf so `uv sync` installs the project and `uv run protocol2ecrf` resolves the entry point.
+- Force-include of terminology/catalogue.json so importlib.resources finds it inside the built wheel.
+- **Learnings:** click 8.3 removed CliRunner(mix_stderr=False) — result.stderr works without the kwarg.
+---
