@@ -139,7 +139,7 @@
         "README.md 'Controlled terminology' section documents the eight codelists, their sources, and how to add more"
       ],
       "priority": 8,
-      "passes": false,
+      "passes": true,
       "notes": "NCI concept IDs are optional — use them where known (e.g. C49110 for Male, C16576 for Female) and leave them null otherwise. The catalogue is deliberately small and internally maintained, NOT fetched from CDISC servers — offline-first. CTCAE v5 grades 1-5 have well-known decodes (Mild, Moderate, Severe, Life-threatening, Death)."
     },
     {

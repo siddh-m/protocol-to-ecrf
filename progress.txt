@@ -73,3 +73,11 @@ CLAUDE.md — they are the contract from iteration 1.)
 - Synthetic fixtures use prose format, not grid tables; richer pdfplumber grid extraction deferred to real-PDF integration.
 - Returns None gracefully when no visits detected so the pipeline can skip the optional VisitSchedule.
 ---
+
+## 2026-04-13 - US-008
+- Shipped 8 controlled terminology codelists under src/protocol_to_ecrf/terminology/catalogue.json: YES_NO, SEX_AT_BIRTH (CDISC-CT), RACE_NIH, ETHNICITY_NIH, SEVERITY_CTCAE_V5, UNIT_COMMON, ROUTE_OF_ADMIN, OUTCOME_GRADE.
+- NCI Thesaurus concept IDs embedded where known (C49488 for Yes, C20197 for Male, C41338 for CTCAE Grade 1, etc.).
+- CodelistMatcher resolves via label-hint substring match first, then Jaccard similarity over enum candidate decodes (threshold 0.6).
+- Catalogue loader uses importlib.resources so the JSON ships correctly once we wheel-build.
+- **Learnings:** importlib.resources.files() is the right way to ship JSON data bundled with a package; avoids __file__ hacks.
+---

@@ -1,0 +1,110 @@
+{
+  "version": "0.1.0",
+  "codelists": [
+    {
+      "oid": "CL.YES_NO",
+      "name": "Yes/No Response",
+      "source": "internal",
+      "version": "1.0",
+      "label_hints": ["yes/no", "presence", "history of"],
+      "codes": [
+        {"code": "Y", "decode": "Yes", "nci_concept_id": "C49488"},
+        {"code": "N", "decode": "No", "nci_concept_id": "C49487"}
+      ]
+    },
+    {
+      "oid": "CL.SEX_AT_BIRTH",
+      "name": "Sex Assigned at Birth",
+      "source": "CDISC-CT",
+      "version": "2024-09-27",
+      "label_hints": ["sex at birth", "sex assigned", "biological sex"],
+      "codes": [
+        {"code": "M", "decode": "Male", "nci_concept_id": "C20197"},
+        {"code": "F", "decode": "Female", "nci_concept_id": "C16576"},
+        {"code": "U", "decode": "Undifferentiated", "nci_concept_id": "C45908"}
+      ]
+    },
+    {
+      "oid": "CL.RACE_NIH",
+      "name": "NIH Race Categories",
+      "source": "NIH",
+      "version": "OMB-2024",
+      "label_hints": ["race"],
+      "codes": [
+        {"code": "AI_AN", "decode": "American Indian or Alaska Native", "nci_concept_id": "C41259"},
+        {"code": "ASIAN", "decode": "Asian", "nci_concept_id": "C41260"},
+        {"code": "B_AA", "decode": "Black or African American", "nci_concept_id": "C16352"},
+        {"code": "NH_PI", "decode": "Native Hawaiian or Other Pacific Islander", "nci_concept_id": "C41219"},
+        {"code": "WHITE", "decode": "White", "nci_concept_id": "C41261"},
+        {"code": "OTH", "decode": "Other", "nci_concept_id": "C17649"}
+      ]
+    },
+    {
+      "oid": "CL.ETHNICITY_NIH",
+      "name": "NIH Ethnicity Categories",
+      "source": "NIH",
+      "version": "OMB-2024",
+      "label_hints": ["ethnicity", "hispanic"],
+      "codes": [
+        {"code": "H_L", "decode": "Hispanic or Latino", "nci_concept_id": "C17459"},
+        {"code": "NH_NL", "decode": "Not Hispanic or Latino", "nci_concept_id": "C41222"}
+      ]
+    },
+    {
+      "oid": "CL.SEVERITY_CTCAE_V5",
+      "name": "CTCAE v5 Severity Grade",
+      "source": "NCI-CTCAE",
+      "version": "5.0",
+      "label_hints": ["severity", "ctcae", "grade", "adverse event grade"],
+      "codes": [
+        {"code": "1", "decode": "Grade 1 (Mild)", "nci_concept_id": "C41338"},
+        {"code": "2", "decode": "Grade 2 (Moderate)", "nci_concept_id": "C41339"},
+        {"code": "3", "decode": "Grade 3 (Severe)", "nci_concept_id": "C41340"},
+        {"code": "4", "decode": "Grade 4 (Life-threatening)", "nci_concept_id": "C41341"},
+        {"code": "5", "decode": "Grade 5 (Death)", "nci_concept_id": "C48275"}
+      ]
+    },
+    {
+      "oid": "CL.UNIT_COMMON",
+      "name": "Common Clinical Units",
+      "source": "CDISC-CT",
+      "version": "2024-09-27",
+      "label_hints": ["units", "unit of measure"],
+      "codes": [
+        {"code": "mg", "decode": "milligram", "nci_concept_id": "C28253"},
+        {"code": "mL", "decode": "millilitre", "nci_concept_id": "C28254"},
+        {"code": "kg", "decode": "kilogram", "nci_concept_id": "C28252"},
+        {"code": "cm", "decode": "centimetre", "nci_concept_id": "C49668"},
+        {"code": "mmHg", "decode": "millimetre of mercury", "nci_concept_id": "C49670"},
+        {"code": "bpm", "decode": "beats per minute", "nci_concept_id": "C49673"}
+      ]
+    },
+    {
+      "oid": "CL.ROUTE_OF_ADMIN",
+      "name": "Route of Administration",
+      "source": "CDISC-CT",
+      "version": "2024-09-27",
+      "label_hints": ["route", "route of administration", "administration route"],
+      "codes": [
+        {"code": "PO", "decode": "Oral", "nci_concept_id": "C38288"},
+        {"code": "IV", "decode": "Intravenous", "nci_concept_id": "C38276"},
+        {"code": "SC", "decode": "Subcutaneous", "nci_concept_id": "C38299"},
+        {"code": "IM", "decode": "Intramuscular", "nci_concept_id": "C28161"},
+        {"code": "TOP", "decode": "Topical", "nci_concept_id": "C38304"}
+      ]
+    },
+    {
+      "oid": "CL.OUTCOME_GRADE",
+      "name": "Clinical Outcome Grade",
+      "source": "internal",
+      "version": "1.0",
+      "label_hints": ["outcome", "response", "recist", "clinical response"],
+      "codes": [
+        {"code": "CR", "decode": "Complete Response"},
+        {"code": "PR", "decode": "Partial Response"},
+        {"code": "SD", "decode": "Stable Disease"},
+        {"code": "PD", "decode": "Progressive Disease"}
+      ]
+    }
+  ]
+}
