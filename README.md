@@ -1,6 +1,6 @@
 # protocol-to-ecrf
 
-[![CI](https://github.com/siddhant/protocol-to-ecrf/actions/workflows/ci.yml/badge.svg)](https://github.com/siddhant/protocol-to-ecrf/actions/workflows/ci.yml)
+[![CI](https://github.com/siddh-m/protocol-to-ecrf/actions/workflows/ci.yml/badge.svg)](https://github.com/siddh-m/protocol-to-ecrf/actions/workflows/ci.yml)
 
 A Python pipeline that parses clinical trial protocol documents (PDF and
 DOCX) and automatically generates **draft** electronic Case Report Form
@@ -50,7 +50,7 @@ flowchart LR
 Requires **Python 3.13+** and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/siddhant/protocol-to-ecrf.git
+git clone https://github.com/siddh-m/protocol-to-ecrf.git
 cd protocol-to-ecrf
 uv sync
 ```
