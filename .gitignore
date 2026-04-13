@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Test artifacts
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Ralph
+.last-branch
+archive/
+
+# Generated CLI output (examples/ is committed; scratch output/ is not)
+output/
+
+# Real protocol fixtures — cached locally, not committed
+tests/fixtures/protocols/real/*.pdf
+tests/fixtures/protocols/real/*.docx
+!tests/fixtures/protocols/real/README.md
+
+# Logs
+*.log
+logs/

@@ -1,0 +1,32 @@
+[project]
+name = "protocol-to-ecrf"
+version = "0.1.0"
+description = "Parses clinical trial protocols and generates draft eCRF templates for OpenClinica (ODM-XML) and REDCap (data dictionary CSV)."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+protocol2ecrf = "protocol_to_ecrf.cli.main:cli"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = [
+    "network: tests that require network access (skipped by default)",
+    "llm: tests that require a live LLM API key (skipped by default)",
+    "smoke: end-to-end smoke tests against cached real protocols (skipped by default)",
+]
+
+[dependency-groups]
+dev = []

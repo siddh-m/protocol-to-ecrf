@@ -1,0 +1,338 @@
+{
+  "project": "protocol-to-ecrf",
+  "branchName": "ralph/protocol-to-ecrf",
+  "description": "A Python pipeline that parses clinical trial protocol documents (PDF and DOCX) and automatically generates draft electronic Case Report Form (eCRF) templates for OpenClinica (CDISC ODM-XML 1.3.2) and REDCap (data dictionary CSV). The tool is assistive, not autonomous: every output is marked draft and must be reviewed by a clinical data manager before use. Extraction is rule-based by default with an optional Claude API fallback gated behind an environment flag, so the tool runs offline and free by default. Each extracted field carries a confidence score and provenance back to the source protocol (page, section, and excerpt), and any field with confidence below 0.8 is flagged as needs_human_review in both emitted artifacts. Controlled terminology is bound via a small bundled catalogue (yes/no, sex at birth, NIH race and ethnicity, CTCAE severity v5, common units, route of administration, outcome grade) with CDISC-CT and NCI Thesaurus aliases. A round-trip validator re-parses every emitted artifact and asserts field-count, type, and codelist parity with the source. A zero-build-step static HTML + vanilla JavaScript preview renders the generated ODM as a native HTML form for visual inspection. Built with Python 3.13, uv, pdfplumber, python-docx, lxml, Pydantic v2, click, tenacity, anthropic (optional), pytest, ruff.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Scaffold project with uv and core dependencies",
+      "description": "As a developer, I want a properly scaffolded Python project with uv package management, a clear directory layout, and all core dependencies installed so I have a solid foundation.",
+      "acceptanceCriteria": [
+        "Project is initialized with uv init in the protocol-to-ecrf directory targeting Python 3.13",
+        "pyproject.toml has project metadata (name='protocol-to-ecrf', version='0.1.0', description, requires-python='>=3.13')",
+        "Directory structure created: src/protocol_to_ecrf/{models,parsers,emitters,validators,terminology,cli,utils}/, tests/fixtures/protocols/{synthetic,real}/, tests/fixtures/expected/, preview/, examples/",
+        "All __init__.py files exist in src/protocol_to_ecrf/ subpackages",
+        "uv add pdfplumber python-docx lxml pydantic click tenacity anthropic installs successfully",
+        "uv add --dev pytest pytest-asyncio ruff installs successfully",
+        "Ruff is configured in pyproject.toml with line-length=100, target-version=py313, and select=['E','F','I','W','UP','B']",
+        "pytest.ini_options in pyproject.toml declares markers: network, llm, smoke",
+        "Scaffold files (.env.example, .gitignore, .python-version, README.md, AGENTS.md, CLAUDE.md, ralph.sh, progress.txt) already exist and MUST NOT be overwritten",
+        "uv run python -c \"import pdfplumber, docx, lxml, pydantic, click, tenacity, anthropic\" runs without ImportError"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "Use uv init --name protocol-to-ecrf. Do NOT overwrite any existing scaffold files — they carry the Ralph loop config and safety rules. The pyproject.toml uv init creates will need ruff/pytest sections added, not replaced."
+    },
+    {
+      "id": "US-002",
+      "title": "Define Pydantic v2 schemas for the clinical data model",
+      "description": "As a developer, I want typed Pydantic v2 schemas for every domain object in the extraction pipeline so types flow end-to-end and invalid data is caught at boundaries.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/models/schemas.py defines: StudyMetadata, SourceRef, ProtocolField, FormDefinition, VisitSchedule, EligibilityCriterion, ExtractionResult",
+        "ProtocolField fields: oid (str), label (str), data_type (Literal: 'text'|'integer'|'float'|'date'|'radio'|'checkbox'|'scale'), units (str|None), required (bool), constraints (dict), codelist_oid (str|None), confidence (float, 0..1), provenance (SourceRef), source (Literal: 'rule'|'llm')",
+        "SourceRef fields: page (int), section (str), excerpt (str, max 400 chars)",
+        "needs_human_review is a @computed_field on ProtocolField that returns True iff confidence < 0.8",
+        "StudyMetadata fields: study_oid, short_title, protocol_id, version, sponsor (optional)",
+        "All models use pydantic v2 BaseModel with model_config = ConfigDict(extra='forbid', frozen=False)",
+        "tests/test_schemas.py round-trips one populated ExtractionResult through model_dump_json and model_validate_json without loss"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Pydantic v2 only. The confidence < 0.8 threshold is the safety contract — it surfaces in US-009, US-010, and US-011 validators. Keep excerpt bounded (400 chars) so serialised output stays readable."
+    },
+    {
+      "id": "US-003",
+      "title": "Document text extractor for PDF and DOCX",
+      "description": "As a developer, I want a single extract_text(path) entry point that handles both PDF and DOCX protocols and returns a unified Page-based representation so downstream code is format-agnostic.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/parsers/text.py defines Page (pydantic) with fields: number (int, 1-indexed), text (str)",
+        "extract_text(path: Path) -> list[Page] dispatches on suffix: .pdf uses pdfplumber, .docx uses python-docx",
+        "The DOCX backend synthesises page numbers via paragraph count / 40 (documented constant PARAGRAPHS_PER_PAGE) since DOCX has no real pages",
+        "Unicode text is preserved verbatim; empty pages yield Page(number=N, text='')",
+        "Unsupported extensions raise ValueError with a clear message naming the supported formats",
+        "tests/test_text_extractor.py covers: a 2-page synthetic PDF, a short DOCX fixture, a non-existent file, an unsupported extension",
+        "uv run pytest tests/test_text_extractor.py passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "pdfplumber.open(path).pages is a lazy iterator — materialise into a list so repeat iteration works. python-docx Document(path).paragraphs is flat; bucket every PARAGRAPHS_PER_PAGE paragraphs into one Page. Strip null bytes from extracted text."
+    },
+    {
+      "id": "US-004",
+      "title": "Section detector and protocol segmenter",
+      "description": "As a developer, I want to segment a list of Page objects into named sections (visit_schedule, eligibility, outcomes, ae_reporting, other) using heading regex so downstream extractors can focus on the right pages.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/parsers/sections.py defines Section (pydantic) with fields: name (Literal), pages (list[int]), text (str)",
+        "detect_sections(pages: list[Page]) -> list[Section] returns sections in source order",
+        "Heading regex covers common variants: 'Schedule of (Assessments|Events|Procedures)' -> visit_schedule; 'Eligibility|Inclusion/Exclusion|Subject Selection' -> eligibility; '(Primary|Secondary) (Outcome|Endpoint)' -> outcomes; 'Adverse Event|AE Reporting|Safety' -> ae_reporting",
+        "Unmatched pages are accumulated into a single 'other' section at the end",
+        "Section text concatenates page texts with double newlines between pages",
+        "tests/test_sections.py covers: all four target sections present, missing sections, overlapping headings, case-insensitive matching"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": "Compile regexes with re.IGNORECASE | re.MULTILINE at module level. A section runs from its heading to the next heading in source order. Keep the heading patterns in a module-level dict so future extensions are one-line additions."
+    },
+    {
+      "id": "US-005",
+      "title": "Synthetic protocol fixtures and pytest scaffold",
+      "description": "As a developer, I want three hand-crafted synthetic protocol fixtures and a pytest scaffold with marker-based skip patterns so tests run deterministically offline by default.",
+      "acceptanceCriteria": [
+        "tests/fixtures/protocols/synthetic/ contains three DOCX files: minimal_oncology.docx, phase2_cardio.docx, paediatric_rct.docx — each a hand-crafted short protocol with all four target sections present",
+        "tests/fixtures/protocols/real/ contains a placeholder README noting that the real protocol PDF is cached locally but NOT committed (gitignored) and one small public protocol is fetched via a test helper",
+        "tests/conftest.py implements pytest_collection_modifyitems that auto-skips @pytest.mark.network and @pytest.mark.llm unless those markers are passed on the CLI, matching the auto-apply pattern",
+        "tests/conftest.py exposes a parametrised protocol_fixture fixture iterating the three synthetic DOCX files",
+        "tests/fixtures/expected/ directory exists with a README explaining the golden-file convention",
+        "tests/test_utils.py defines a normalize_odm(xml_bytes) -> bytes helper that strips timestamps, CreationDateTime, and FileOID and stable-sorts sibling element attributes — reused by golden-file tests",
+        "uv run pytest -m 'not network and not llm' discovers and runs all non-network tests"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": "Create the synthetic DOCX files programmatically in a one-shot helper script under scripts/build_fixtures.py so they're regenerable — commit both the script and its output. Each synthetic protocol should have 5-12 data collection fields across the four sections. The normalize_odm helper is load-bearing for US-009 golden tests, keep it in tests/ not src/."
+    },
+    {
+      "id": "US-006",
+      "title": "Rule-based field extractor (labels, types, constraints, provenance)",
+      "description": "As a developer, I want a rule-based extractor that walks eligibility and outcomes sections and emits ProtocolField objects with inferred data types, units, constraints, required flags, confidence scores, and provenance.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/parsers/extractor.py defines RuleBasedExtractor.extract(sections: list[Section]) -> list[ProtocolField]",
+        "Data type detection covers: 'age' or numeric patterns -> integer/float, 'date of' -> date, yes/no questions -> radio, scale patterns ('0-10', '1 to 5') -> scale, default -> text",
+        "Unit detection uses a regex over common clinical units: mg, mL, kg, cm, mmHg, bpm, IU, %, °C",
+        "Constraint detection captures numeric ranges (e.g. 'aged 18 to 75') into constraints={'min':18,'max':75}",
+        "Required-flag detection flips required=True for inclusion criteria and required=False for optional assessments",
+        "Every ProtocolField has provenance populated: page (from the source Page), section (section.name), excerpt (<=400 chars from the source line)",
+        "Every rule-based field is assigned confidence >= 0.8 when all detected features hit cleanly; falls to 0.6 when type or units are ambiguous; source='rule' on all outputs",
+        "tests/test_extractor.py runs the extractor against all three synthetic fixtures and asserts expected field counts, types, and provenance presence"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": "Does NOT handle visit schedule tables — that is US-007. Keep the regex library in src/protocol_to_ecrf/parsers/patterns.py as module-level compiled patterns. Type detection falls back to 'text' rather than raising on ambiguity."
+    },
+    {
+      "id": "US-007",
+      "title": "Visit schedule table parser",
+      "description": "As a developer, I want a dedicated parser for the Schedule of Assessments table that maps columns to visits and rows to assessments, producing a VisitSchedule object with provenance.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/parsers/visit_schedule.py defines parse_visit_schedule(section: Section, pages: list[Page]) -> VisitSchedule | None",
+        "When the source is a PDF, pdfplumber.Page.extract_tables() is used to pull the grid; when DOCX, python-docx tables from the matched pages",
+        "First row is treated as visit headers; first column as assessment labels; cells are boolean 'performed at this visit' or carry timing notes",
+        "Missing headers fall back to positional names (Visit 1..N); entirely empty tables return None with a warning logged",
+        "Returns None gracefully when no table is detected — callers treat None as 'no visit schedule'",
+        "Provenance on the returned VisitSchedule carries the source page range (list[int])",
+        "tests/test_visit_schedule.py covers: one clean synthetic table, one missing-header fallback case, one no-table section (returns None)"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "pdfplumber's table extraction can return chaotic output on real protocols — the unit tests only assert against synthetic fixtures we control. The real-protocol smoke test (US-019) must accept 'extracted >= 1 visit' as success, not exact counts."
+    },
+    {
+      "id": "US-008",
+      "title": "Controlled terminology catalogue and codelist matcher",
+      "description": "As a developer, I want a bundled catalogue of canonical clinical codelists and a matcher that binds them to extracted fields by label and candidate values, so emitted CRFs use controlled terminology instead of free text.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/terminology/catalogue.json ships eight codelists with OIDs: CL.YES_NO, CL.SEX_AT_BIRTH, CL.RACE_NIH, CL.ETHNICITY_NIH, CL.SEVERITY_CTCAE_V5, CL.UNIT_COMMON, CL.ROUTE_OF_ADMIN, CL.OUTCOME_GRADE",
+        "Each catalogue entry has: {oid, name, source ('CDISC-CT'|'NIH'|'NCI-CTCAE'|'internal'), version, codes: [{code, decode, nci_concept_id?}]}",
+        "src/protocol_to_ecrf/terminology/matcher.py defines CodelistMatcher.match(field_label: str, enum_candidates: list[str] | None) -> Codelist | None",
+        "Matching heuristic: case-insensitive label substring match first (e.g. 'sex' -> SEX_AT_BIRTH); fall back to Jaccard similarity between enum_candidates and each codelist's decode values with threshold >= 0.6",
+        "CodelistMatcher is integrated into RuleBasedExtractor so ProtocolField.codelist_oid is populated whenever a match is found",
+        "tests/test_terminology.py covers: exact label match, Jaccard fallback, no match returns None, catalogue.json validates against the Pydantic Codelist model",
+        "README.md 'Controlled terminology' section documents the eight codelists, their sources, and how to add more"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": "NCI concept IDs are optional — use them where known (e.g. C49110 for Male, C16576 for Female) and leave them null otherwise. The catalogue is deliberately small and internally maintained, NOT fetched from CDISC servers — offline-first. CTCAE v5 grades 1-5 have well-known decodes (Mild, Moderate, Severe, Life-threatening, Death)."
+    },
+    {
+      "id": "US-009",
+      "title": "OpenClinica ODM-XML 1.3.2 emitter (six-element subset)",
+      "description": "As a developer, I want a deterministic ODM-XML emitter that produces a minimal, OpenClinica-compatible CRF template from a FormDefinition plus its fields and bound codelists.",
+      "acceptanceCriteria": [
+        "Emitter produces EXACTLY these six ODM element types and no others in v1: Study, MetaDataVersion, StudyEventDef, FormDef, ItemGroupDef, ItemDef, CodeList. All other ODM elements are explicitly out of scope and called out in README limitations",
+        "src/protocol_to_ecrf/emitters/odm.py defines emit_odm(form: FormDefinition, fields: list[ProtocolField], codelists: list[Codelist], study: StudyMetadata) -> bytes",
+        "OIDs are deterministic: computed via blake2b(content, digest_size=8).hexdigest() over a normalised (name, type, label) tuple — running the emitter twice on the same input yields byte-identical output",
+        "Every FormDef carries an <Annotation><Comment>NEEDS_REVIEW: draft template, human review required before clinical use</Comment></Annotation> child",
+        "Fields with unknown data_type fall back to DataType='text' with a warning logged and needs_human_review=True propagated into an <Alias Context='internal' Name='needs_review'/> entry on the ItemDef",
+        "CodeList entries are emitted as <CodeList OID=... Name=... DataType='text'><CodeListItem CodedValue=...><Decode><TranslatedText xml:lang='en'>...</TranslatedText></Decode></CodeListItem>...</CodeList>; NCI concept IDs become <Alias Context='CDISC-CT' Name='<concept_id>'/> children",
+        "StudyEventDef wraps the FormDef with an IsRepeating='No' attribute by default",
+        "tests/test_odm_emitter.py has a golden-file test: emit against tests/fixtures/expected/minimal.xml (a hand-written reference) normalised via normalize_odm and asserts byte equality",
+        "tests/test_odm_emitter.py has a determinism test: running the emitter twice on the same input yields identical bytes"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": "DO NOT attempt full ODM compliance. The six-element contract is load-bearing — if Ralph catches itself emitting other elements, stop and reconsider. Use lxml.etree.Element (not ElementTree) with explicit nsmap={None:'http://www.cdisc.org/ns/odm/v1.3'}. Write the minimal.xml reference BEFORE the emitter so tests have a target."
+    },
+    {
+      "id": "US-010",
+      "title": "REDCap data dictionary CSV emitter",
+      "description": "As a developer, I want a REDCap data-dictionary CSV emitter that maps extracted fields to the 18 canonical REDCap columns and correctly formats codelist-bound fields as radio or dropdown choices.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/emitters/redcap.py defines emit_redcap(form: FormDefinition, fields: list[ProtocolField], codelists: list[Codelist]) -> bytes",
+        "Output has exactly the 18 canonical REDCap columns: Variable / Field Name, Form Name, Section Header, Field Type, Field Label, Choices Calculations OR Slider Labels, Field Note, Text Validation Type OR Show Slider Number, Text Validation Min, Text Validation Max, Identifier?, Branching Logic, Required Field?, Custom Alignment, Question Number, Matrix Group Name, Matrix Ranking?, Field Annotation",
+        "Codelist-bound fields emit Field Type='radio' with Choices formatted as '1, Male | 2, Female | 3, Other'",
+        "Integer and float fields set Text Validation Type to 'integer' or 'number' respectively",
+        "The first data row is a synthetic form_notes field whose Field Annotation carries 'NEEDS_REVIEW: draft template, human review required before clinical use'",
+        "needs_human_review fields carry '@NEEDS_REVIEW' in the Field Annotation column",
+        "Variable names are snake_case, <=26 characters, derived deterministically from label (same label -> same variable name across runs)",
+        "tests/test_redcap_emitter.py has a golden-file test per synthetic fixture against tests/fixtures/expected/<fixture>.csv"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "REDCap is picky about column names — keep them verbatim including the question marks and OR separators. CSV must be UTF-8 with no BOM. Use python stdlib csv.DictWriter with QUOTE_MINIMAL. The REDCap column list is not negotiable — it's what REDCap's data dictionary importer expects."
+    },
+    {
+      "id": "US-011",
+      "title": "Round-trip validators for ODM, REDCap, and JSON intermediate",
+      "description": "As a developer, I want validators that re-parse every emitted artifact and assert parity with the source ProtocolField list, so extraction or emission bugs are caught before outputs reach a reviewer.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/validators/roundtrip.py defines validate_odm(xml: bytes, source_fields: list[ProtocolField]) -> ValidationReport and validate_redcap(csv: bytes, source_fields: list[ProtocolField]) -> ValidationReport",
+        "ValidationReport (pydantic) fields: passed (bool), field_count_expected (int), field_count_actual (int), type_mismatches (list[dict]), missing_fields (list[str]), extra_fields (list[str]), low_confidence_flagged (list[str]), error_messages (list[str])",
+        "ODM validator re-parses with lxml, walks ItemDef elements, compares (oid, data_type, codelist_oid) against source fields",
+        "When a bundled CDISC ODM 1.3.2 XSD is available at src/protocol_to_ecrf/validators/odm_1_3_2.xsd, it is used via lxml.etree.XMLSchema; otherwise a structural-equivalence check is the fallback",
+        "REDCap validator re-parses the CSV, asserts all 18 columns present, and asserts every codelist-bound field has a parseable choices column",
+        "Both validators assert every ProtocolField with confidence < 0.8 is marked as needs_human_review in the emitted artifact",
+        "src/protocol_to_ecrf/emitters/json_intermediate.py writes an extracted.json debug side-channel containing the full ExtractionResult, validated on write against the Pydantic model",
+        "One mutation round-trip test per validator: deliberately corrupt an emitted artifact (drop an ItemDef; remove a column) and assert validate_* returns passed=False with a clear error_message"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": "The XSD is a nice-to-have — do NOT block this story on sourcing it. Structural equivalence (the six element types present, referential integrity between ItemRef and ItemDef) is sufficient for v1. Mutation tests guard against silent validator bugs where the validator rubber-stamps anything."
+    },
+    {
+      "id": "US-012",
+      "title": "Static HTML + vanilla-JS form preview",
+      "description": "As a reviewer, I want to open a single HTML file and see the generated ODM rendered as a native HTML form with controlled-terminology dropdowns and confidence warnings so I can visually inspect a draft CRF.",
+      "acceptanceCriteria": [
+        "preview/index.html is a single-page HTML document with no framework and no build step — opens directly from file://",
+        "preview/preview.js is vanilla JavaScript (no imports, no transpilation) that fetches a hardcoded sample ODM path (../examples/synthetic-oncology-phase2/study.xml) via fetch() and renders it",
+        "Each FormDef is rendered as an HTML <form> with an <h2> heading; each ItemDef as an appropriate input: DataType='text'->input[type=text], integer->input[type=number], float->input[type=number step=any], date->input[type=date], radio with CodeListRef->radio group, checkbox-> input[type=checkbox]",
+        "CodeList OIDs are resolved to <select> or radio button groups using the embedded CodeListItem entries",
+        "Fields annotated with <Alias Context='internal' Name='needs_review'/> are rendered with a visible yellow warning banner next to the input reading 'NEEDS HUMAN REVIEW'",
+        "preview/README.md documents: how to open (double-click index.html), the python -m http.server fallback for browsers that block file:// fetches, and what to edit to load a different study.xml",
+        "preview/index.html includes a prominent header banner: 'DRAFT — assistive tool output, review before clinical use'",
+        "No npm, no package.json, no node_modules — the directory contains only index.html, preview.js, README.md, and optionally a preview.css"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": "file:// fetch is blocked in Chrome but works in Firefox — document both and recommend the python -m http.server fallback. Use DOMParser for the XML. Keep preview.js under 200 lines. The whole preview folder should be copy-pasteable into any static host."
+    },
+    {
+      "id": "US-013",
+      "title": "Optional Claude API fallback extraction (offline by default)",
+      "description": "As a developer, I want an LLM-backed extractor that can supplement rule-based extraction when the rules yield too few fields, gated behind an env flag so the tool runs offline by default.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/parsers/llm_extractor.py defines LlmExtractor with constructor signature (llm: Any | None = None, model: str = 'claude-haiku-4-5-20251001')",
+        "The anthropic SDK is imported lazily inside a _build_default_llm() helper so offline tests never pay the import cost",
+        "LlmExtractor.extract(section: Section) -> list[ProtocolField] is triggered only when PROTOCOL_TO_ECRF_USE_LLM=true in env AND rule-based extraction yielded fewer than MIN_FIELDS_THRESHOLD fields (default 5)",
+        "System prompt explicitly forbids fabrication: 'Only extract fields that are textually present in the source. Do not invent fields, types, units, or codelists. If unsure, omit the field.'",
+        "Every LLM-sourced ProtocolField is assigned confidence=0.6 and source='llm'",
+        "src/protocol_to_ecrf/utils/llm.py exports a shared llm_ainvoke helper wrapping tenacity.AsyncRetrying(stop_after_attempt(3), wait_exponential(min=1,max=10), reraise=True)",
+        "tests/test_llm_fallback.py uses a _StubLLM class with async def ainvoke(messages) -> _StubMessage(content) that records call shape, mirroring the auto-apply test pattern; marked @pytest.mark.llm",
+        "Integration point: the CLI parse command calls the LLM extractor only when use_llm=True AND the rule-based pass is below threshold"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": "Mirror the auto-apply pattern exactly: lazy langchain_anthropic import, llm: Any | None = None kwarg, _StubLLM for tests, tenacity retry envelope in utils/llm.py. The LLM output must be validated through the same ProtocolField pydantic model as rule-based output — no schema bypass."
+    },
+    {
+      "id": "US-014",
+      "title": "Click CLI with safety banner and exit codes",
+      "description": "As a user, I want a command-line tool that parses a protocol and writes the three output files, prints a prominent safety banner on every run, and returns a non-zero exit code if round-trip validation fails.",
+      "acceptanceCriteria": [
+        "src/protocol_to_ecrf/cli/main.py defines a click Group with sub-commands: parse, version",
+        "Command: protocol2ecrf parse INPUT --out DIR [--format odm,redcap,json] [--use-llm/--no-llm] [--quiet]",
+        "Every invocation prints this banner on stderr BEFORE any work starts (unless --quiet is passed): 'WARNING: protocol-to-ecrf produces DRAFT CRF templates for human review. Outputs MUST be reviewed by a clinical data manager and validated against the source protocol before use in a live study. This tool is assistive, not autonomous.'",
+        "pyproject.toml [project.scripts] exposes the CLI as 'protocol2ecrf = protocol_to_ecrf.cli.main:cli'",
+        "Exit code 0 on success AND round-trip validation passed; exit code 2 on validation failure with a human-readable list of failing fields on stderr",
+        "--version prints the project version from pyproject.toml",
+        "--help output describes every flag clearly and points at the README for format details",
+        "tests/test_cli.py uses click.testing.CliRunner to cover: happy-path parse on a synthetic fixture, --quiet suppresses the banner, validation failure triggers exit 2, --version works"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": "The banner goes to stderr so it doesn't contaminate piped stdout. --quiet disables only the banner, NOT the validation summary. Exit codes: 0 ok, 1 unexpected error, 2 validation failed — document these in the CLI --help epilog."
+    },
+    {
+      "id": "US-015",
+      "title": "Protocol version diff mode",
+      "description": "As a reviewer, I want to diff two versions of the same protocol to see which fields were added, removed, or changed between amendments so I can update the CRF incrementally instead of regenerating from scratch.",
+      "acceptanceCriteria": [
+        "CLI gains a second command: protocol2ecrf diff OLD NEW --out DIR",
+        "Both inputs go through the full parse pipeline (US-003 through US-008), producing two ExtractionResult objects",
+        "src/protocol_to_ecrf/validators/diff.py defines diff_protocols(old: ExtractionResult, new: ExtractionResult) -> ProtocolDiff",
+        "ProtocolDiff (pydantic) fields: added (list[ProtocolField]), removed (list[ProtocolField]), changed (list[FieldChange]) where FieldChange={oid, old, new, reasons: list[str]}",
+        "Diff is computed over ProtocolField.oid as the primary key; changed fields are detected when label, data_type, units, constraints, or codelist_oid differ",
+        "Writes diff.json (full ProtocolDiff) and diff.md (human-readable markdown with three sections: Added / Removed / Changed) under the output directory",
+        "tests/test_diff.py covers: pure-addition case, pure-removal case, type change, codelist re-binding, no-op diff (zero changes across the board)"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": "Reuse the existing extractor end-to-end — do not write a second parsing pipeline. Determinism from US-009 (content-hash OIDs) is load-bearing here: unstable OIDs would make diff mode useless. Keep the markdown output scannable — a reviewer should read it in under a minute."
+    },
+    {
+      "id": "US-016",
+      "title": "README, architecture diagram, limitations, and sample I/O",
+      "description": "As a repository visitor, I want a README that explains the motivation, pipeline, validation strategy, safety posture, and limitations of the tool within three minutes of skimming.",
+      "acceptanceCriteria": [
+        "README.md has sections: Motivation, Pipeline (with a Mermaid diagram), Installation, Usage (with a concrete CLI example), Controlled Terminology, Safety Posture, Limitations, Development, License",
+        "Motivation section names the ICTU-style use case explicitly and is honest about what the tool does NOT do (not regulatory-grade, not a replacement for a data manager)",
+        "Pipeline Mermaid diagram shows: PDF/DOCX -> text extractor -> section detector -> rule-based extractor (+optional LLM fallback) -> codelist matcher -> ODM emitter + REDCap emitter + JSON intermediate -> round-trip validator -> preview",
+        "Safety Posture section copies the four non-negotiable rules verbatim from AGENTS.md: outputs are always draft, confidence < 0.8 fields are flagged, LLM fallback cannot fabricate, round-trip validation must pass or exit non-zero",
+        "Limitations section lists: ODM 1.3.2 subset scope (exactly six element types), protocol format assumptions (PDF or DOCX with identifiable section headings), LLM fallback confidence caveat, not validated for regulatory submission",
+        "Usage section includes a worked example showing input PDF name, CLI command, and the three output files with a one-line description of each",
+        "'One failure walkthrough' subsection shows a deliberately broken extraction and how the round-trip validator caught it — demonstrates the tool failing safely",
+        "README links to examples/ and preview/ so a reviewer can inspect output without cloning"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": "Tone: humble, concrete, safety-aware. Avoid marketing voice. The README is the reviewer's first impression — treat it as an interview artefact. Pin specific versions (Python 3.13, ODM 1.3.2, CTCAE v5) so claims are falsifiable."
+    },
+    {
+      "id": "US-017",
+      "title": "GitHub Actions CI pipeline",
+      "description": "As a developer, I want a CI workflow that runs ruff and pytest on every push and pull request so green main is the source of truth.",
+      "acceptanceCriteria": [
+        ".github/workflows/ci.yml runs on push to main and on pull_request",
+        "Workflow uses ubuntu-latest, sets up Python 3.13, installs uv via the astral-sh/setup-uv action, and caches the uv store",
+        "Steps: uv sync, uv run ruff check src/, uv run ruff format --check src/, uv run pytest -m 'not network and not llm and not smoke'",
+        "On test failure, the workflow uploads the tests/fixtures/expected/ directory and any generated golden-file diffs under artifacts/ as a GitHub Actions artifact",
+        "README.md header includes a CI status badge pointing at the workflow",
+        "CI passes on the initial scaffold (empty test suite is acceptable for the first push; real tests land as later stories complete)"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": "Do NOT run network or llm or smoke markers in CI — those require credentials or external I/O. Keep the workflow under 60 lines; it's plumbing, not the project."
+    },
+    {
+      "id": "US-018",
+      "title": "Sample outputs committed under examples/",
+      "description": "As a repository visitor, I want to see real output files from the tool in the repo without having to install anything.",
+      "acceptanceCriteria": [
+        "examples/synthetic-oncology-phase2/ contains: input.docx (copy of the synthetic fixture), extracted.json, study.xml, redcap_dict.csv, run.log (the full CLI transcript including the safety banner)",
+        "examples/README.md explains what's in the directory and which CLI command produced it",
+        "Every file under examples/ round-trip-validates with US-011 validators at CI time",
+        "README.md top-level links to examples/synthetic-oncology-phase2/study.xml and redcap_dict.csv explicitly",
+        "Regeneration script scripts/regenerate_examples.sh runs the CLI against the synthetic fixture and refreshes examples/ — committed alongside the outputs so reviewers can reproduce"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": "This is the 'repo as portfolio' affordance — a recruiter or hiring manager should see real output in 15 seconds without cloning or installing anything. Commit binary DOCX only if small (<100KB)."
+    },
+    {
+      "id": "US-019",
+      "title": "End-to-end smoke test against a real ClinicalTrials.gov protocol and ship",
+      "description": "As a maintainer, I want one end-to-end smoke test against a cached real public protocol PDF that validates the full pipeline, run on demand (not in default CI), then final lint and test green before declaring v0.1 done.",
+      "acceptanceCriteria": [
+        "tests/fixtures/protocols/real/ contains one cached protocol PDF from ClinicalTrials.gov, gitignored, with a small test helper that downloads it on demand",
+        "tests/test_smoke.py has one test marked @pytest.mark.smoke and @pytest.mark.network that runs the full CLI parse pipeline on the cached real PDF",
+        "Smoke test assertions: exit code 0, extracted.json contains >= 1 ProtocolField, study.xml passes ODM round-trip validation, redcap_dict.csv passes REDCap round-trip validation, a confidence histogram is logged to stdout",
+        "Smoke test is explicitly excluded from default pytest runs via the marker skip pattern from US-005",
+        "Final gate: uv run ruff check src/ and uv run ruff format --check src/ and uv run pytest -m 'not network and not llm and not smoke' all pass on main",
+        "progress.txt final entry documents the full 19-story completion and notes any deferred work",
+        "Response ends with <promise>COMPLETE</promise>"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": "Use a small, public, non-controversial protocol — e.g. a phase 1 healthy volunteer study from a large academic sponsor. The smoke test must accept imperfect extraction on real-world input (>= 1 field, not an exact count) because real PDFs are messy. This is the final story — after it passes, reply with <promise>COMPLETE</promise> exactly as shown."
+    }
+  ]
+}

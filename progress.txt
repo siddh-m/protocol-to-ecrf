@@ -1,0 +1,23 @@
+# Ralph Progress Log
+
+## Codebase Patterns
+
+(This section is maintained at the top and consolidates reusable learnings as
+stories complete. The pre-seeded patterns below are inherited from the
+reference project `auto-apply-job-engine` and documented in more detail in
+CLAUDE.md — they are the contract from iteration 1.)
+
+- Use `uv run` for all Python commands. On Windows bash, `export PATH="$HOME/.local/bin:$PATH"` may be needed before `uv`.
+- LLM services take `llm: Any | None = None` in the constructor; the default `ChatAnthropic` / `anthropic.Anthropic` is built lazily inside `_build_default_llm()` so offline tests don't pay the import cost.
+- LLM retry envelope lives in `src/protocol_to_ecrf/utils/llm.py::llm_ainvoke` — all services call it as a one-liner instead of re-implementing tenacity.
+- LLM tests use a `_StubLLM` class mirroring `auto-apply-job-engine/tests/test_extractor.py::_StubLLM`.
+- Pydantic v2 only. Use `BaseModel`, `ConfigDict`, `@computed_field`, `model_validate_json` / `model_dump_json`.
+- Deterministic OIDs via `blake2b(content, digest_size=8).hexdigest()`. Running the emitter twice must yield byte-identical output.
+- Golden-file tests for emitters against `tests/fixtures/expected/`, with `normalize_odm(xml)` stripping timestamps and stable-sorting attributes before comparison.
+- `tests/conftest.py::pytest_collection_modifyitems` auto-skips `@pytest.mark.network`, `@pytest.mark.llm`, `@pytest.mark.smoke`.
+- Safety posture is enforced in code, not comments: CLI banner (US-014), `NEEDS_REVIEW` sentinel in every artifact (US-009, US-010), `confidence < 0.8` review flag (US-002, US-011), exit-code-2-on-validation-failure (US-014). Never remove any of them.
+- ODM emitter is locked to exactly six element types: `Study`, `MetaDataVersion`, `StudyEventDef`, `FormDef`, `ItemGroupDef`, `ItemDef`, `CodeList`.
+- REDCap column names are verbatim including question marks and `OR` separators.
+- Sentinel strings are module-level constants in `src/protocol_to_ecrf/utils/constants.py`, imported everywhere — never inlined.
+
+---
